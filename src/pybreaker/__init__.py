@@ -679,10 +679,6 @@ class CircuitBreakerState:
         return self._name
 
     @overload
-    def _handle_error(self, exc: BaseException, reraise: Literal[True] = ...) -> NoReturn:
-        ...
-
-    @overload
     def _handle_error(self, exc: BaseException, reraise: Literal[False] = ...) -> None:
         ...
 
@@ -705,27 +701,6 @@ class CircuitBreakerState:
         self.on_success()
         for listener in self._breaker.listeners:
             listener.success(self._breaker)
-
-    def call(self, func: Callable[..., T], *args: Any, **kwargs: Any) -> T:
-        """Calls `func` with the given `args` and `kwargs`, and updates the
-        circuit breaker state according to the result.
-        """
-        ret = None
-
-        self.before_call(func, *args, **kwargs)
-        for listener in self._breaker.listeners:
-            listener.before_call(self._breaker, func, *args, **kwargs)
-
-        try:
-            ret = func(*args, **kwargs)
-            if isinstance(ret, types.GeneratorType):
-                return self.generator_call(ret)
-
-        except BaseException as e:
-            self._handle_error(e)
-        else:
-            self._handle_success()
-        return ret
 
     def call_async(self, func, *args: Any, **kwargs: Any):  # type: ignore[no-untyped-def]
         """Call async `func` with the given `args` and `kwargs`, and updates the
