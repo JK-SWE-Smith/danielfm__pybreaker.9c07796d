@@ -668,6 +668,17 @@ class CircuitBreakerListener:
 class CircuitBreakerState:
     """Implement the behavior needed by all circuit breaker states."""
 
+    def _handle_success(self) -> None:
+        """Handle a successful call to the guarded operation."""
+        self._breaker._state_storage.reset_counter()
+        self.on_success()
+        for listener in self._breaker.listeners:
+            listener.success(self._breaker)
+
+    @overload
+    def _handle_error(self, exc: BaseException, reraise: Literal[False] = ...) -> None:
+        ...
+
     def __init__(self, cb: CircuitBreaker, name: str) -> None:
         """Create a new instance associated with the circuit breaker `cb` and identified by `name`."""
         self._breaker: CircuitBreaker = cb
@@ -677,34 +688,6 @@ class CircuitBreakerState:
     def name(self) -> str:
         """Return a human friendly name that identifies this state."""
         return self._name
-
-    @overload
-    def _handle_error(self, exc: BaseException, reraise: Literal[True] = ...) -> NoReturn:
-        ...
-
-    @overload
-    def _handle_error(self, exc: BaseException, reraise: Literal[False] = ...) -> None:
-        ...
-
-    def _handle_error(self, exc: BaseException, reraise: bool = True) -> None:
-        """Handle a failed call to the guarded operation."""
-        if self._breaker.is_system_error(exc):
-            self._breaker._inc_counter()
-            for listener in self._breaker.listeners:
-                listener.failure(self._breaker, exc)
-            self.on_failure(exc)
-        else:
-            self._handle_success()
-
-        if reraise:
-            raise exc
-
-    def _handle_success(self) -> None:
-        """Handle a successful call to the guarded operation."""
-        self._breaker._state_storage.reset_counter()
-        self.on_success()
-        for listener in self._breaker.listeners:
-            listener.success(self._breaker)
 
     def call(self, func: Callable[..., T], *args: Any, **kwargs: Any) -> T:
         """Calls `func` with the given `args` and `kwargs`, and updates the
@@ -726,6 +709,34 @@ class CircuitBreakerState:
         else:
             self._handle_success()
         return ret
+
+    def generator_call(self, wrapped_generator):  # type: ignore[no-untyped-def]
+        try:
+            value = yield next(wrapped_generator)
+            while True:
+                value = yield wrapped_generator.send(value)
+        except StopIteration:
+            self._handle_success()
+            return
+        except BaseException as e:
+            self._handle_error(e, reraise=False)
+            wrapped_generator.throw(e)
+
+    def on_failure(self, exc: BaseException) -> None:
+        """Override this method to be notified when a call to the guarded operation fails."""
+
+    def _handle_error(self, exc: BaseException, reraise: bool = True) -> None:
+        """Handle a failed call to the guarded operation."""
+        if self._breaker.is_system_error(exc):
+            self._breaker._inc_counter()
+            for listener in self._breaker.listeners:
+                listener.failure(self._breaker, exc)
+            self.on_failure(exc)
+        else:
+            self._handle_success()
+
+        if reraise:
+            raise exc
 
     def call_async(self, func, *args: Any, **kwargs: Any):  # type: ignore[no-untyped-def]
         """Call async `func` with the given `args` and `kwargs`, and updates the
@@ -755,26 +766,15 @@ class CircuitBreakerState:
 
         return wrapped()
 
-    def generator_call(self, wrapped_generator):  # type: ignore[no-untyped-def]
-        try:
-            value = yield next(wrapped_generator)
-            while True:
-                value = yield wrapped_generator.send(value)
-        except StopIteration:
-            self._handle_success()
-            return
-        except BaseException as e:
-            self._handle_error(e, reraise=False)
-            wrapped_generator.throw(e)
+    @overload
+    def _handle_error(self, exc: BaseException, reraise: Literal[True] = ...) -> NoReturn:
+        ...
 
     def before_call(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> None:
         """Override this method to be notified before a call to the guarded operation is attempted."""
 
     def on_success(self) -> None:
         """Override this method to be notified when a call to the guarded operation succeeds."""
-
-    def on_failure(self, exc: BaseException) -> None:
-        """Override this method to be notified when a call to the guarded operation fails."""
 
 
 class CircuitClosedState(CircuitBreakerState):
