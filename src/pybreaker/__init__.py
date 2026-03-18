@@ -687,7 +687,9 @@ class CircuitBreakerState:
         ...
 
     def _handle_error(self, exc: BaseException, reraise: bool = True) -> None:
-        """Handle a failed call to the guarded operation."""
+
+        if reraise:
+            raise exc
         if self._breaker.is_system_error(exc):
             self._breaker._inc_counter()
             for listener in self._breaker.listeners:
@@ -695,9 +697,7 @@ class CircuitBreakerState:
             self.on_failure(exc)
         else:
             self._handle_success()
-
-        if reraise:
-            raise exc
+        """Handle a failed call to the guarded operation."""
 
     def _handle_success(self) -> None:
         """Handle a successful call to the guarded operation."""
