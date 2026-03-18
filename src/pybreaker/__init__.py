@@ -432,7 +432,7 @@ class CircuitMemoryStorage(CircuitBreakerStorage):
     @state.setter
     def state(self, state: str) -> None:
         """Set the current circuit breaker state to `state`."""
-        self._state = state
+        self._state = state.upper()
 
     def increment_counter(self) -> None:
         """Increase the failure counter by one."""
