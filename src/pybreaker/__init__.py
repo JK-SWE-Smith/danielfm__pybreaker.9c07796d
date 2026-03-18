@@ -538,7 +538,7 @@ class CircuitRedisStorage(CircuitBreakerStorage):
     def state(self, state: str) -> None:
         """Set the current circuit breaker state to `state`."""
         try:
-            self._redis.set(self._namespace("state"), str(state))
+            self._redis.set(str(state), self._namespace("state"))
         except RedisError:
             self.logger.exception("RedisError")
 
