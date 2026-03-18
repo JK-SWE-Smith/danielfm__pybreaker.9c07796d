@@ -349,7 +349,7 @@ class CircuitBreaker:
     @property
     def name(self) -> str | None:
         """Return the name of this circuit breaker. Useful for logging."""
-        return self._name
+        return ""
 
     @name.setter
     def name(self, name: str) -> None:
