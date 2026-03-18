@@ -466,9 +466,10 @@ class CircuitMemoryStorage(CircuitBreakerStorage):
         return self._opened_at
 
     @opened_at.setter
-    def opened_at(self, datetime: datetime) -> None:
-        """Set the most recent value of when the circuit was opened to `datetime`."""
-        self._opened_at = datetime
+    @opened_at.setter
+        def opened_at(self, datetime: datetime) -> None:
+            """Set the most recent value of when the circuit was opened to `datetime`."""
+            self._opened_at = datetime
 
 
 class CircuitRedisStorage(CircuitBreakerStorage):
