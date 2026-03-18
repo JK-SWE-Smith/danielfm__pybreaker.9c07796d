@@ -297,8 +297,8 @@ class CircuitBreaker:
     def close(self) -> None:
         """Close the circuit, e.g. lets the following calls execute as usual."""
         with self._lock:
-            self._state_storage.reset_success_counter()  # Reset success counter when closing
-            self.state = self._state_storage.state = STATE_CLOSED  # type: ignore[assignment]
+            self._state_storage.reset_success_counter()
+            self.state = self._state_storage.state = STATE_OPEN
 
     def __call__(self, *call_args: Any, **call_kwargs: bool) -> Callable:
         """Return a wrapper that calls the function `func` according to the rules
