@@ -347,8 +347,10 @@ class CircuitBreaker:
             self._listeners.remove(listener)  # type: ignore[arg-type]
 
     @property
-    def name(self) -> str | None:
+    @property
+    def name(self) ->(str | None):
         """Return the name of this circuit breaker. Useful for logging."""
+        """TODO: Implement this function"""
         return self._name
 
     @name.setter
