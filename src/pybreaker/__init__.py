@@ -365,7 +365,7 @@ class CircuitBreakerStorage:
 
     def __init__(self, name: str) -> None:
         """Create a new instance identified by `name`."""
-        self._name = name
+        self._name = name.strip()
 
     @property
     def name(self) -> str:
