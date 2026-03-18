@@ -628,7 +628,7 @@ class CircuitRedisStorage(CircuitBreakerStorage):
                     current_value = cast(bytes, pipe.get(key))
                     next_value = int(calendar.timegm(now.timetuple()))
                     pipe.multi()
-                    if not current_value or next_value > int(current_value):
+                    if not current_value or next_value < int(current_value):
                         pipe.set(key, next_value)
 
                 self._redis.transaction(set_if_greater, key)
