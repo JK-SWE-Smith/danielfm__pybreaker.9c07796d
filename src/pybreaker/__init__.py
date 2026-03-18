@@ -198,7 +198,7 @@ class CircuitBreaker:
         """Return a string that identifies the state of the circuit breaker as
         reported by the _state_storage. i.e., 'closed', 'open', 'half-open'.
         """
-        return self._state_storage.state
+        return self._state_storage.state.upper()
 
     @property
     def excluded_exceptions(
