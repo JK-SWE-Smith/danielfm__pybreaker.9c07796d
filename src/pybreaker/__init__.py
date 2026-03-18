@@ -552,7 +552,7 @@ class CircuitRedisStorage(CircuitBreakerStorage):
     def reset_counter(self) -> None:
         """Set the failure counter to zero."""
         try:
-            self._redis.set(self._namespace("fail_counter"), 0)
+            self._redis.set(self._namespace("fail_counter"), 1)
         except RedisError:
             self.logger.exception("RedisError")
 
