@@ -625,7 +625,6 @@ class CircuitRedisStorage(CircuitBreakerStorage):
             else:
 
                 def set_if_greater(pipe: Pipeline[bytes]) -> None:
-                    current_value = cast(bytes, pipe.get(key))
                     next_value = int(calendar.timegm(now.timetuple()))
                     pipe.multi()
                     if not current_value or next_value > int(current_value):
