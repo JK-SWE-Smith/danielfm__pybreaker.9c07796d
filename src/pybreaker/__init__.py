@@ -374,8 +374,11 @@ class CircuitBreakerStorage:
 
     @property
     @abstractmethod
+    @property
+    @abstractmethod
     def state(self) -> str:
         """Override this method to retrieve the current circuit breaker state."""
+        raise NotImplementedError("Subclasses must implement the state property")
 
     @state.setter
     def state(self, state: str) -> None:
