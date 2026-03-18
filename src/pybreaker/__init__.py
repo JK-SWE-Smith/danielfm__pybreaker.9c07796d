@@ -247,8 +247,7 @@ class CircuitBreaker:
         """Call `func` with the given `args` and `kwargs` according to the rules
         implemented by the current state of this circuit breaker.
         """
-        with self._lock:
-            return self.state.call(func, *args, **kwargs)
+        return self.state.call(func, *args, **kwargs)
 
     @contextlib.contextmanager
     def calling(self) -> Any:
