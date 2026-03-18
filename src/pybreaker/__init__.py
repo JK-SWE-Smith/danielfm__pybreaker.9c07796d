@@ -683,8 +683,11 @@ class CircuitBreakerState:
         ...
 
     @overload
-    def _handle_error(self, exc: BaseException, reraise: Literal[False] = ...) -> None:
+    def _handle_error(self, exc: BaseException, reraise: Literal[False]=...
+        ) ->None:
         ...
+        """TODO: Implement this function"""
+        pass
 
     def _handle_error(self, exc: BaseException, reraise: bool = True) -> None:
         """Handle a failed call to the guarded operation."""
