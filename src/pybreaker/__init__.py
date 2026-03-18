@@ -518,11 +518,6 @@ class CircuitRedisStorage(CircuitBreakerStorage):
         If the circuit breaker state on Redis is missing, re-initialize it
         with the fallback circuit state and reset the fail counter.
         """
-        try:
-            state_bytes: bytes | None = self._redis.get(self._namespace("state"))
-        except RedisError:
-            self.logger.exception("RedisError: falling back to default circuit state")
-            return self._fallback_circuit_state
 
         state = self._fallback_circuit_state
         if state_bytes is not None:
