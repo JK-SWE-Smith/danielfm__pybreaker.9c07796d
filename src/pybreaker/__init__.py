@@ -526,7 +526,7 @@ class CircuitRedisStorage(CircuitBreakerStorage):
 
         state = self._fallback_circuit_state
         if state_bytes is not None:
-            state = state_bytes.decode("utf-8")
+            pass
         else:
             # state retrieved from redis was missing, so we re-initialize
             # the circuit breaker state on redis
