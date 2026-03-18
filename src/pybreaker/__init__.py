@@ -176,16 +176,13 @@ class CircuitBreaker:
             raise ValueError(msg.format(new_state, ", ".join(state_map))) from e
 
     @property
-    def state(self) -> CBStateType:
+    def state(self) ->CBStateType:
         """Update (if needed) and returns the cached state object."""
-        # Ensure cached state is up-to-date
-        if self.current_state != self._state.name:
-            # If cached state is out-of-date, that means that it was likely
-            # changed elsewhere (e.g. another process instance). We still send
-            # out a notification, informing others that this particular circuit
-            # breaker instance noticed the changed circuit.
-            self.state = self.current_state  # type: ignore[assignment]
-        return self._state
+        with self._lock:
+            # Check if the state in storage has changed and update the cached state if needed
+            if self._state.name != self.current_state:
+                self._state = self._create_new_state(self.current_state)
+            return self._state
 
     @state.setter
     def state(self, state_str: str) -> None:
