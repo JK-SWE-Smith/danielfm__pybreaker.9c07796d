@@ -680,7 +680,18 @@ class CircuitBreakerState:
 
     @overload
     def _handle_error(self, exc: BaseException, reraise: Literal[True] = ...) -> NoReturn:
-        ...
+        import traceback
+        import sys
+    
+        error_msg = f"{type(exc).__name__}: {str(exc)}"
+        print(f"Error occurred: {error_msg}", file=sys.stderr)
+        print("Traceback:", file=sys.stderr)
+        traceback.print_exc(file=sys.stderr)
+    
+        if not reraise:
+            return
+    
+        raise exc
 
     @overload
     def _handle_error(self, exc: BaseException, reraise: Literal[False] = ...) -> None:
