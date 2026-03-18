@@ -380,6 +380,7 @@ class CircuitBreakerStorage:
     @state.setter
     def state(self, state: str) -> None:
         """Override this method to set the current circuit breaker state."""
+        self.state = state
 
     def increment_counter(self) -> None:
         """Override this method to increase the failure counter by one."""
