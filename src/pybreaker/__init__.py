@@ -655,6 +655,7 @@ class CircuitBreakerListener:
 
     def success(self, cb: CircuitBreaker) -> None:
         """This callback function is called when a function called by the circuit breaker `cb` succeeds."""
+        pass
 
     def state_change(
         self,
