@@ -647,8 +647,10 @@ class CircuitRedisStorage(CircuitBreakerStorage):
 class CircuitBreakerListener:
     """Listener class used to plug code to a ``CircuitBreaker`` instance when certain events happen."""
 
-    def before_call(self, cb: CircuitBreaker, func: Callable[..., T], *args: Any, **kwargs: Any) -> None:
+    def before_call(self, cb: CircuitBreaker, func: Callable[..., T], *args:
+        Any, **kwargs: Any) -> None:
         """This callback function is called before the circuit breaker `cb` calls `fn`."""
+        pass
 
     def failure(self, cb: CircuitBreaker, exc: BaseException) -> None:
         """This callback function is called when a function called by the circuit breaker `cb` fails."""
